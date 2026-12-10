@@ -345,7 +345,7 @@ mydbv -f app.mydbv ui run save
 - 창에 사용자의 저장하지 않은 변경이 있어 편집 명령이 거부될 때도, 사용자가 요청한 보기 바꾸기·정렬은 `ui run columns_names layout_arrange_layers_lr`처럼 창에서 할 수 있다. 사용자의 변경을 대신 저장하지는 않는다. 끝나면 저장되지 않은 채라는 것과 ⌘S·⌘Z를 알린다.
 - `do`의 단계: `{"do": "action", "action": ID}`, `{"do": "key", "keys": "Cmd+F"}`, `{"do": "type", "text": "…"}`, `{"do": "select", "tables": […], "column": "t.c", "relation": "t:name", "add": true}`, `{"do": "camera", "fit": "all", "zoom": 1, "center": [x, y]}`, `{"do": "layout", "name": "Main"}`, `{"do": "wait", "ms": 200}`. 대화상자를 열고 바로 입력할 때는 사이에 `wait`를 둔다.
 - 결과의 `steps[].ok`가 false면 `message`에 까닭이 있다(고른 것이 없어 동작이 받지 않음, 포커스 있는 입력란 없음, 모르는 이름). 그 단계 뒤의 상태를 보고 다시 한다. 하지 못한 단계가 있으면 종료 코드 1.
-- 조작하는 동안 창에는 "AI가 조작하는 중" 표시와 멈추기 단추가 뜬다. 사용자가 멈추면 다시 허용할 때까지 `ui`와 편집이 모두 종료 코드 3("the user stopped command-line control")으로 거부된다. 다시 시도하지 말고 사용자에게 알린다.
+- 조작하는 동안 창에는 "명령줄에서 조작하는 중" 표시와 멈추기 단추가 뜬다. 사용자가 멈추면 다시 허용할 때까지 `ui`와 편집이 모두 종료 코드 3("the user stopped command-line control")으로 거부된다. 다시 시도하지 말고 사용자에게 알린다.
 - 다루는 것은 문서 창이다. DDL·모델 설정·가져오기 창은 동작(`ddl`, `model_settings`, `import_db`)으로 열 수 있지만 그 안은 다루지 않는다. `cut`·`copy`·`paste`는 앱이 막으면 하지 못한다(단계 결과로 알림).
 - "the MyDbv app did not answer … or its setting \"Accept command-line requests\" is off"(종료 코드 2)이면 앱이 꺼져 있거나 사용자가 앱 설정 › 일반의 "명령줄 요청 받기"를 끈 것이다. 켜 달라고 사용자에게 부탁한다(대신 켜지 않는다). 꺼져 있는 동안 편집 명령은 앱을 거치지 않고 파일을 쓴다.
 - `--front`는 창을 앞으로 가져와 포커스를 가져간다. 사용자가 다른 일을 하고 있으면 쓰지 않는다.
