@@ -1,15 +1,17 @@
 ---
 name: mydbv
-description: mydbv CLI로 MySQL·PostgreSQL 스키마 모델 파일(.mydbv)을 읽고, 검사하고, 고친다. 사용자가 .mydbv 모델의 테이블·컬럼·인덱스·관계(FK, Virtual FK)·주석·그룹·색·레이아웃 배치·이름 규칙을 읽거나 추가·변경·삭제해 달라고 할 때, 레이아웃 그림(PNG·SVG)을 만들 때, 접속 프로필(팀의 mydbv.json, 앱의 이 Mac 접속)을 만들거나 고칠 때, 모델 검사 결과(V001~V030)를 보고 빠른 수정이나 무시를 할 때, 모델에서 DDL(MySQL 또는 PostgreSQL)을 만들 때, DB(Supabase 같은 호스팅 PostgreSQL 포함)에 접속 프로필을 만들고 구조를 가져올 때, DDL 파일·마이그레이션 폴더에서 구조를 가져와 모델과 비교·반영할 때, 관련 테이블을 그룹으로 묶고 배치를 정리할 때, 바뀌는 모습을 앱에서 보여 줄 때(GUI 모드), 앱 화면을 사용자처럼 다룰 때(메뉴·단축키 동작, 찾기, 선택, 보기 옮기기, `mydbv ui`), Git 병합 충돌이 난 .mydbv 파일을 풀고 남은 충돌을 고를 때, 두 버전의 모델을 비교(PR 리뷰)할 때 사용한다.
+description: mydbv CLI로 MySQL·MariaDB·PostgreSQL 스키마 모델 파일(.mydbv)을 읽고, 검사하고, 고친다. 사용자가 .mydbv 모델의 테이블·컬럼·인덱스·관계(FK, Virtual FK)·주석·그룹·색·레이아웃 배치·이름 규칙을 읽거나 추가·변경·삭제해 달라고 할 때, 레이아웃 그림(PNG·SVG)을 만들 때, 접속 프로필(팀의 mydbv.json, 앱의 이 Mac 접속)을 만들거나 고칠 때, 모델 검사 결과(V001~V033)를 보고 빠른 수정이나 무시를 할 때, 모델에서 DDL(MySQL, MariaDB 또는 PostgreSQL)을 만들 때, DB(Supabase 같은 호스팅 PostgreSQL 포함)에 접속 프로필을 만들고 구조를 가져올 때, DDL 파일·마이그레이션 폴더에서 구조를 가져와 모델과 비교·반영할 때, 관련 테이블을 그룹으로 묶고 배치를 정리할 때, 바뀌는 모습을 앱에서 보여 줄 때(GUI 모드), 앱 화면을 사용자처럼 다룰 때(메뉴·단축키 동작, 찾기, 선택, 보기 옮기기, `mydbv ui`), Git 병합 충돌이 난 .mydbv 파일을 풀고 남은 충돌을 고를 때, 두 버전의 모델을 비교(PR 리뷰)할 때 사용한다.
 ---
 
 # mydbv CLI
 
-mydbv는 MySQL·PostgreSQL 스키마를 다이어그램으로 설계하는 macOS 앱이다. 모델마다 대상 DB(`target`: mysql | postgres)가 하나이고, 새 모델은 `mydbv new FILE --target postgres`처럼 정하고, 테이블이 없는 동안은 `mydbv -f FILE model set --target postgres`로, 테이블이 있으면 `mydbv -f FILE convert postgres`(바꾸거나 지운 것을 `also:`로 하나씩 알려 줌, 실행 전에 사용자에게 확인)로 바꾼다. PostgreSQL 모델의 "데이터베이스"는 PostgreSQL 스키마다. 모델은 JSON 파일 하나(`.mydbv`)이고 팀이 Git으로 함께 고친다. `mydbv` CLI는 앱과 **같은 core 명령**으로 모델을 고치므로 결과(이름 규칙, ID, 연쇄 처리, 검사)가 앱과 같다.
+mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하는 macOS 앱이다. 모델마다 대상 DB(`target`: mysql | mariadb | postgres)가 하나이고, 새 모델은 `mydbv new FILE --target postgres`(MariaDB는 `--target mariadb`)처럼 정하고, 테이블이 없는 동안은 `mydbv -f FILE model set --target postgres`로, 테이블이 있으면 `mydbv -f FILE convert postgres`(바꾸거나 지운 것을 `also:`로 하나씩 알려 줌, 실행 전에 사용자에게 확인)로 바꾼다. PostgreSQL 모델의 "데이터베이스"는 PostgreSQL 스키마다. MariaDB 모델은 MySQL 계열이라 MySQL과 같은 부가 정보(`mysql` 칸)와 `mysql:` 타입을 쓰고, MySQL ↔ MariaDB `convert`는 `target`만 바꾼다(MariaDB에 없는 `NOT ENFORCED` 체크·함수식 인덱스 키는 지우지 않고 V033 오류로 남음). 모델은 JSON 파일 하나(`.mydbv`)이고 팀이 Git으로 함께 고친다. `mydbv` CLI는 앱과 **같은 core 명령**으로 모델을 고치므로 결과(이름 규칙, ID, 연쇄 처리, 검사)가 앱과 같다.
 
 ## 설치
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
+
+이 스킬은 mydbv 0.6.0 기준이다(플러그인 버전 = 앱 버전). MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -25,7 +27,7 @@ mydbv schema
 
 **하지 않는다:**
 
-- **DB를 바꾸지 않는다.** mydbv는 DB에 카탈로그(MySQL information_schema, PostgreSQL pg_catalog) SELECT만 한다. 모델을 DB에 반영하는 ALTER나 사용자가 쓴 SQL을 실행하는 기능은 없다. 모델에서 만든 DDL을 DB에 실행하는 것은 사용자의 일이다.
+- **DB를 바꾸지 않는다.** mydbv는 DB에 카탈로그(MySQL·MariaDB information_schema, PostgreSQL pg_catalog) SELECT만 한다. 모델을 DB에 반영하는 ALTER나 사용자가 쓴 SQL을 실행하는 기능은 없다. 모델에서 만든 DDL을 DB에 실행하는 것은 사용자의 일이다.
 - **DB 비밀번호를 다루지 않는다.** 접속은 프로필(팀의 `mydbv.json`, 또는 앱의 이 Mac 접속 `connections.json`)로만 하고, 비밀번호는 MyConfig 토큰(`myconfig run`)이나 앱의 키체인에만 있다. 비밀번호를 대화로 받거나, 명령줄·환경 변수 출력·평문 파일에 쓰지 않는다. 사용자가 비밀번호를 알지만 설정 파일에 없으면(메모·Markdown 등) `myconfig ask`로 사용자가 MyConfig 앱에 입력하게 해서 `.env`에 토큰으로 받는다(아래 "DB에 처음 접속해서 가져오기").
 - 충돌(`conflicts`)이 남은 파일, 충돌 표식이 있는 파일, 더 새 `formatVersion` 파일은 고치지 않는다. 먼저 `mydbv resolve FILE`로 풀고, 남은 충돌은 `mydbv conflict take`(또는 앱)로 고른다.
 - 파일을 손으로 고치지 않는다. 정규 형식(줄 배치, 키 순서)이 Git 병합을 지키므로 항상 CLI로 고치고, 손으로 고쳤다면 `mydbv fmt FILE`로 정리한다.
@@ -224,10 +226,39 @@ mydbv -f shop.mydbv ddl-defaults set --create-database true --drop false
 mydbv ddl shop.mydbv --table orders --out orders.sql
 ```
 
-- 타입은 파일 표기(`bigint`, `varchar(20)`, `decimal(10,2)`, `datetime(3)`)와 모델 DB의 이름 별칭을 받는다: MySQL은 `int`, `bool`, `tinyint(1)`, `timestamp`(= timestamptz), PostgreSQL은 `int4`, `float8`, `double precision`, `numeric(12,2)`, `character varying(20)`, `timestamp`(= datetime, 시간대 없음), `jsonb`, `bytea`. 그 밖의 DB 전용 타입은 모델 DB의 접두사로 쓴다: `mysql:enum('a','b')`, `postgres:text[]`, `postgres:inet`. 다른 DB의 접두사·부가 정보는 편집이 거부한다(어떤 칸이 되는지는 `mydbv schema`의 `dialects`). PostgreSQL 전용: `column set … --identity-always`·`identityAlways`, `index add/set`의 `using`(gin, gist…)·`where`(부분 인덱스)·`--include a,b`·`--nulls-not-distinct`, `table set --partition-by "RANGE (created_at)"`, enum·domain 타입(`type add shop.order_status --enum new,paid`, `type add member.email --domain "varchar(320)" --not-null --domain-check "email_ck=VALUE ~ '@'"`; 컬럼은 `--type postgres:order_status`; 이름을 바꾸면 쓰는 컬럼이 따라옴, 쓰는 컬럼이 있으면 지울 수 없음), 시퀀스(`sequence add shop.invoice_no --type integer --start 1000`), 목록은 `ls types`·`ls sequences`.
+- 타입은 파일 표기(`bigint`, `varchar(20)`, `decimal(10,2)`, `datetime(3)`)와 모델 DB의 이름 별칭을 받는다: MySQL·MariaDB는 `int`, `bool`, `tinyint(1)`, `timestamp`(= timestamptz), PostgreSQL은 `int4`, `float8`, `double precision`, `numeric(12,2)`, `character varying(20)`, `timestamp`(= datetime, 시간대 없음), `jsonb`, `bytea`. 그 밖의 DB 전용 타입은 모델 DB의 접두사로 쓴다: `mysql:enum('a','b')`, `postgres:text[]`, `postgres:inet`. MariaDB 모델도 `mysql:` 접두사다(`mysql:uuid`, `mysql:inet6`). 다른 DB의 접두사·부가 정보는 편집이 거부한다(어떤 칸이 되는지는 `mydbv schema`의 `dialects`). PostgreSQL 전용: `column set … --identity-always`·`identityAlways`, `index add/set`의 `using`(gin, gist…)·`where`(부분 인덱스)·`--include a,b`·`--nulls-not-distinct`, `table set --partition-by "RANGE (created_at)"`, enum·domain 타입(`type add shop.order_status --enum new,paid`, `type add member.email --domain "varchar(320)" --not-null --domain-check "email_ck=VALUE ~ '@'"`; 컬럼은 `--type postgres:order_status`; 이름을 바꾸면 쓰는 컬럼이 따라옴, 쓰는 컬럼이 있으면 지울 수 없음), 시퀀스(`sequence add shop.invoice_no --type integer --start 1000`), 목록은 `ls types`·`ls sequences`.
 - 이름을 주지 않은 인덱스·FK·체크는 모델의 이름 규칙으로 이름이 붙고, 결과의 `named`에 나온다.
 - 데이터베이스가 다른 테이블 사이의 관계는 Virtual FK만 된다.
 - `column add --suggest`는 모델의 FK 대상, 같은 이름 컬럼, 모델에서 찾은 규칙으로 타입·NOT NULL·기본값·주석을 채우고 무엇을 골랐는지 알려 준다. 준 플래그가 이긴다. FK 대상이면 관계 만들기 명령도 알려 주지만 만들지는 않는다.
+
+## DDL 만들기
+
+`mydbv ddl FILE`은 모델의 DB(MySQL, MariaDB, PostgreSQL)에 맞는 CREATE DDL을 쓴다. 옵션을 주지 않으면 모델의 DDL 기본값(`ddl-defaults`)을 따른다. DDL은 DB에 실행하지 않는다. 실행은 사용자가 한다.
+
+```bash
+mydbv ddl shop.mydbv --out shop.sql
+mydbv ddl shop.mydbv --table orders --table payments --out part.sql
+mydbv ddl shop.mydbv --by-table --section-comments --align       # each table with its indexes, comment blocks, lined-up types
+mydbv ddl shop.mydbv --quote when-needed --qualify always --no-comments
+mydbv ddl shop.mydbv --portable                                  # MySQL: no unsigned, original types, generated, ON UPDATE, FULLTEXT, prefixes, collations
+mydbv ddl shop.mydbv --mysql-cosmetic                            # MySQL: also ENGINE, ROW_FORMAT, database charsets
+```
+
+- 같은 모델은 언제나 같은 DDL이 나온다(화면 언어와 무관, DDL 안 주석도 영어).
+- 검사 오류(V023~V026)가 있는 글자는 DDL에 넣지 않고 `/* unsafe text left out: run mydbv check */`로 바꿔 DB가 그 문장을 거부하게 한다. 먼저 `mydbv check`로 고친다.
+- MariaDB 모델은 보이지 않는 인덱스를 `IGNORED`로, 기록 남기기 테이블을 `WITH SYSTEM VERSIONING`으로 쓴다. MariaDB에 없는 문법은 빼지 않고 그대로 쓰고 V033으로 알린다. PostgreSQL 모델은 `CREATE SCHEMA`·`COMMENT ON`·타입·시퀀스를 쓴다.
+
+## 팀 저장소의 검사 (CI, 커밋 전)
+
+팀 모델 저장소는 `mydbv check`를 필수 검사로 건다. 오류가 있으면 종료 코드 1이다.
+
+```bash
+mydbv check models/shop.mydbv --strict            # also fail when the file is not in the canonical format
+mydbv check models/shop.mydbv --staged --strict   # what is staged for the next commit (a pre-commit hook)
+```
+
+- `--strict`가 형식 때문에 실패하면 `mydbv fmt FILE`로 정리한다(내용은 바뀌지 않는다).
+- 사용자가 커밋 전 검사를 원하면 `.git/hooks/pre-commit`에 `--staged --strict`를 넣는 것을 제안한다. 대신 설치하지 않는다.
 
 ## 검사 결과 다루기
 
@@ -243,6 +274,9 @@ mydbv -f shop.mydbv unignore V010 coupons
 
 - 빠른 수정이 있는 코드: V006(어느 쪽 타입에 맞출지), V012(64자로 줄이기), V013·V018(규칙 이름으로), V019(같은 이름 컬럼의 타입 맞추기), V020(모델의 규칙에 맞추기), V021(Virtual FK로), V022(중복 ID). `--list`로 고를 수 있는 것을 먼저 보여 주고, 사용자가 고른 `--option`으로 한다.
 - 무시는 팀 전체에 보인다(모델 파일의 `ignored`). 사유를 사용자에게 받는다.
+- V033(MariaDB 모델의 `NOT ENFORCED` 체크·함수식 인덱스 키 파트)은 그 DDL이 MariaDB에서 실패한다는 뜻이다. DDL은 그대로 쓰므로, 어느 것인지 사용자에게 보여 주고 어떻게 고칠지 묻는다.
+- MariaDB 모델의 콜레이션: MySQL의 `_0900_` 콜레이션은 MariaDB 11.4부터라 V032 경고(10.11이면 DDL 실패), MariaDB에 아예 없는 것(`utf8mb4_ja_0900_as_cs` 등)은 V033 오류. MariaDB에 있는 콜레이션(`utf8mb4_uca1400_ai_ci`, `utf8mb4_unicode_ci` 등)으로 바꿀지 사용자에게 묻는다. MariaDB의 체크 이름은 테이블 안에서만 유일하면 된다(V013).
+- MariaDB의 기록 남기기 테이블(`WITH SYSTEM VERSIONING`)은 테이블의 `systemVersioning`이다: `mydbv -f FILE table set shop.orders --system-versioning true`. 기간 컬럼을 이름으로 둔 테이블은 그 두 컬럼이 생성식 `ROW START`·`ROW END`이고, DDL이 `PERIOD FOR SYSTEM_TIME`을 다시 쓴다. MySQL 모델에서는 쓸 수 없다(V033). `uuid`(10.7)·`inet4`(10.10) 타입과 `_uca1400_` 콜레이션(10.10)은 10.6에서 DDL이 실패한다는 V032 경고가 난다.
 - V018(이름 규칙과 다름)을 규칙 이름으로 바꾸면 DB에 있는 이름과 달라져 다음 가져오기에서 이름 변경 후보로 나온다. DB에서 가져온 이름이면 바꾸기 전에 사용자에게 묻는다.
 - V023~V026(DDL에 그대로 나가는 타입 원문, 이름의 제어 문자, MySQL 부가 정보, 식)은 남이 만든 모델이 DDL에 다른 문장이나 주석을 넣으려는 것일 수 있다. 무시하거나 그 DDL을 실행하라고 하지 말고, 어느 값인지 사용자에게 보여 주고 고칠지 묻는다. DDL은 그 자리에 `/* unsafe text left out: run mydbv check */`를 써서 MySQL이 거부하게 한다.
 
@@ -254,10 +288,11 @@ mydbv -f shop.mydbv unignore V010 coupons
 
    ```bash
    # db.env: DB_URL=postgresql://db.example.com:5432/postgres?sslmode=require, DB_USER=app_reader (plain text)
+   # MariaDB: DB_URL=mariadb://db.example.com:3306/shop (mysql:// and jdbc:mariadb:// work too; the server says which database it is)
    myconfig ask db.env --key DB_PASSWORD --prompt "The database password"
    ```
 
-2. **프로필.** 설정 파일의 **키 이름**만 적는다. 경로는 절대 경로로. PostgreSQL이면 `--db postgres`, 가져올 스키마는 `--schemas`.
+2. **프로필.** 설정 파일의 **키 이름**만 적는다. 어떤 키가 있는지 모르면 `mydbv import --from-file FILE --format env --list-keys`로 키 이름(과 MyConfig 토큰인지)만 본다. 값은 나오지 않는다. 경로는 절대 경로로. PostgreSQL이면 `--db postgres`, MariaDB면 `--db mariadb`, 가져올 스키마는 `--schemas`. MySQL과 MariaDB 중 어느 쪽인지는 접속한 서버가 정하고, MySQL 모델에 MariaDB 구조를 가져오면(반대도) 거부된다. 그때는 사용자에게 확인한 뒤 `mydbv -f FILE convert mariadb`로 모델의 DB를 먼저 바꾼다.
 
    ```bash
    mydbv profile set app-db --profiles "$HOME/Library/Application Support/io.myiam.apps.mydbv/connections.json" --name "App DB" --source myconfig --format env --settings-file /Users/me/work/db.env --key url=DB_URL --key user=DB_USER --key password=DB_PASSWORD --schemas public --db postgres
@@ -299,11 +334,21 @@ mydbv -f shop.mydbv unignore V010 coupons
 mydbv import --sql migrations --into shop.mydbv --json
 mydbv import --sql migrations --into shop.mydbv --apply --check
 mydbv import --sql schema.sql --db postgres --out pg.mydbv   # pg_dump --schema-only too; --db when there is no model to say
+mydbv import --sql dump.sql --db mariadb --out maria.mydbv    # mariadb-dump --no-data
 mydbv import --profile dev --into shop.mydbv
 mydbv resolve shop.mydbv --json
 ```
 
 - `--into`만 주면 비교만 한다. 고른 변경(`[+]`)은 삭제를 빼고 기본으로 골라진다. `--apply`(또는 `--select KEY…`)로 반영하기 전에 목록을 사용자에게 보여 준다.
+- DB에서 이름이 바뀐 테이블·컬럼은 삭제 + 추가로 보인다. 같은 것이면 `--rename FROM=TO`(`db.table`, `db.table.column`)로 이어 주어 ID·관계·배치를 지킨다. 어느 것이 이름 변경인지는 사용자에게 묻는다.
+
+  ```bash
+  mydbv import --profile dev --into shop.mydbv --rename shop.member=shop.members --rename shop.orders.uid=shop.orders.user_id
+  mydbv import --profile dev --into shop.mydbv --compare-cosmetic   # also ENGINE, ROW_FORMAT, charsets
+  ```
+
+- 모델에 담지 않는 것(뷰, MariaDB 시퀀스, PostgreSQL의 뷰·파티션 하위 테이블·외부 테이블·배타 제약)은 가져오지 않고 "left out"으로 알린다. 사용자에게 무엇이 빠졌는지 전한다.
+- 모델의 `DEFAULT NULL`과 DB의 기본값 없음, 모델의 `uuid`와 MySQL·MariaDB의 `char(36)`, MariaDB의 `RESTRICT`와 `NO ACTION`, 같은 식을 다르게 적은 것(`lower`↔`lcase`, 괄호·형 변환)은 바뀐 것으로 나오지 않는다.
 - `--profile`은 `mydbv.json`의 접속 프로필을 쓴다(이 Mac 접속은 `--profiles` 앱 `connections.json` 절대 경로와 함께). MyConfig 승인 창이 뜰 수 있다. 종료 코드 3이면 MyConfig 앱이 잠겼거나 승인이 거절된 것이니 사용자에게 알린다.
 - `resolve`는 Git 인덱스의 세 버전을 구조 병합한다. 남은 충돌이 있으면 종료 코드 1이고 `conflicts`에 남는다. `git add`는 사용자가 한다.
 - 파일에 충돌 표식이 없으면(사용자가 손으로 병합했을 수 있음) `resolve`는 쓰지 않고 종료 코드 2로 멈춘다. `--force`는 사용자가 원할 때만 쓴다(원래 파일은 `FILE.orig`로 남는다).

@@ -1,6 +1,6 @@
 # mydbv plugin for AI coding agents
 
-An AI coding agent skill for the `mydbv` CLI of MyDbv, the macOS app that designs MySQL and PostgreSQL schemas as diagrams. A model is one JSON file (`.mydbv`) that a team edits together with Git.
+An AI coding agent skill for the `mydbv` CLI of MyDbv, the macOS app that designs MySQL, MariaDB and PostgreSQL schemas as diagrams. A model is one JSON file (`.mydbv`) that a team edits together with Git.
 
 With it your agent can read and check a model, change tables, columns, keys, relations (FKs and Virtual FKs), comments, groups, colors and layouts, make DDL, import from a database or from DDL files and migrations, resolve Git merge conflicts in model files, compare two versions, and show its changes in the open MyDbv app.
 
