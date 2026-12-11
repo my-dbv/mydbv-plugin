@@ -1,5 +1,5 @@
 {
   "name": "mydbv",
-  "version": "0.5.0",
+  "version": "0.5.2",
   "description": "Read, check and edit MySQL and PostgreSQL schema models (.mydbv) from the terminal: tables, columns, keys, relations and Virtual FKs, groups and layouts, DDL, imports from a database or DDL files, Git merge conflicts, and driving the open MyDbv app. Skill for the mydbv CLI."
 }
