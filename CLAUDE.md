@@ -4,7 +4,7 @@
 
 ## 프로젝트 개요
 
-MyDbv의 `mydbv` CLI용 AI 코딩 에이전트 플러그인입니다. MyDbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하는 macOS 앱이고(모델은 Git으로 함께 고치는 JSON 파일 하나, `.mydbv`), 이 플러그인은 Claude Code(`/mydbv`)·Codex CLI(`@mydbv`)·Antigravity CLI 스킬로 CLI 사용법을 알려 줍니다. 에이전트는 이 스킬로 모델 읽기·검사·편집, DDL, DB·DDL 파일에서 가져오기, Git 충돌 풀기, 열린 앱 조작을 합니다.
+MyDbv의 `mydbv` CLI용 AI 코딩 에이전트 플러그인입니다. MyDbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하는 macOS 앱이고(모델은 Git으로 함께 고치는 JSON 파일 하나, `.mydbv`), 이 플러그인은 Claude Code(`/mydbv`)·Codex CLI(`@mydbv`)·Antigravity CLI 스킬로 CLI 사용법을 알려 줍니다. 에이전트는 이 스킬로 모델 읽기·검사·편집, DDL, DB·DDL 파일에서 가져오기, 마이그레이션 스크립트 만들기(실행은 안 함), Git 충돌 풀기, 열린 앱 조작을 합니다.
 
 코드 프로젝트가 **아닙니다**. 빌드·테스트할 소스가 없고, 선언적 설정 파일과 스킬 마크다운으로만 이루어집니다.
 

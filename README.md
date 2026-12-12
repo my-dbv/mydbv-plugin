@@ -2,9 +2,9 @@
 
 An AI coding agent skill for the `mydbv` CLI of MyDbv, the macOS app that designs MySQL, MariaDB and PostgreSQL schemas as diagrams. A model is one JSON file (`.mydbv`) that a team edits together with Git.
 
-With it your agent can read and check a model, change tables, columns, keys, relations (FKs and Virtual FKs), comments, groups, colors and layouts, make DDL, import from a database or from DDL files and migrations, resolve Git merge conflicts in model files, compare two versions, and show its changes in the open MyDbv app.
+With it your agent can read and check a model, change tables, columns, keys, relations (FKs and Virtual FKs), comments, groups, colors and layouts, make DDL, import from a database or from DDL files and migrations, write the migration script that makes a database like the model, resolve Git merge conflicts in model files, compare two versions, and show its changes in the open MyDbv app.
 
-The agent only reads databases (their catalogs). It never changes a database or runs SQL, and it never handles database passwords: connections go through MyConfig or the app's Keychain.
+The agent only reads databases (their catalogs). It never changes a database or runs SQL (a migration script is text for you to review and run), and it never handles database passwords: connections go through MyConfig or the app's Keychain.
 
 ## Install
 

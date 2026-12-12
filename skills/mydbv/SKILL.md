@@ -1,6 +1,6 @@
 ---
 name: mydbv
-description: mydbv CLI로 MySQL·MariaDB·PostgreSQL 스키마 모델 파일(.mydbv)을 읽고, 검사하고, 고친다. 사용자가 .mydbv 모델의 테이블·컬럼·인덱스·관계(FK, Virtual FK)·주석·그룹·색·레이아웃 배치·이름 규칙을 읽거나 추가·변경·삭제해 달라고 할 때, 레이아웃 그림(PNG·SVG)을 만들 때, 접속 프로필(팀의 mydbv.json, 앱의 이 Mac 접속)을 만들거나 고칠 때, 모델 검사 결과(V001~V033)를 보고 빠른 수정이나 무시를 할 때, 모델에서 DDL(MySQL, MariaDB 또는 PostgreSQL)을 만들 때, DB(Supabase 같은 호스팅 PostgreSQL 포함)에 접속 프로필을 만들고 구조를 가져올 때, DDL 파일·마이그레이션 폴더에서 구조를 가져와 모델과 비교·반영할 때, 관련 테이블을 그룹으로 묶고 배치를 정리할 때, 바뀌는 모습을 앱에서 보여 줄 때(GUI 모드), 앱 화면을 사용자처럼 다룰 때(메뉴·단축키 동작, 찾기, 선택, 보기 옮기기, `mydbv ui`), Git 병합 충돌이 난 .mydbv 파일을 풀고 남은 충돌을 고를 때, 두 버전의 모델을 비교(PR 리뷰)할 때 사용한다.
+description: mydbv CLI로 MySQL·MariaDB·PostgreSQL 스키마 모델 파일(.mydbv)을 읽고, 검사하고, 고친다. 사용자가 .mydbv 모델의 테이블·컬럼·인덱스·관계(FK, Virtual FK)·주석·그룹·색·레이아웃 배치·이름 규칙을 읽거나 추가·변경·삭제해 달라고 할 때, 레이아웃 그림(PNG·SVG)을 만들 때, 접속 프로필(팀의 mydbv.json, 앱의 이 Mac 접속)을 만들거나 고칠 때, 모델 검사 결과(V001~V033)를 보고 빠른 수정이나 무시를 할 때, 모델에서 DDL(MySQL, MariaDB 또는 PostgreSQL)을 만들 때, DB(Supabase 같은 호스팅 PostgreSQL 포함)에 접속 프로필을 만들고 구조를 가져올 때, DDL 파일·마이그레이션 폴더에서 구조를 가져와 모델과 비교·반영할 때, DB를 모델에 맞추는 마이그레이션 스크립트(ALTER)를 만들 때(실행은 하지 않음), 관련 테이블을 그룹으로 묶고 배치를 정리할 때, 바뀌는 모습을 앱에서 보여 줄 때(GUI 모드), 앱 화면을 사용자처럼 다룰 때(메뉴·단축키 동작, 찾기, 선택, 보기 옮기기, `mydbv ui`), Git 병합 충돌이 난 .mydbv 파일을 풀고 남은 충돌을 고를 때, 두 버전의 모델을 비교(PR 리뷰)할 때 사용한다.
 ---
 
 # mydbv CLI
@@ -11,7 +11,7 @@ mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
 
-이 스킬은 mydbv 0.6.0 기준이다(플러그인 버전 = 앱 버전). MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
+이 스킬은 mydbv 0.7.0 기준이다(플러그인 버전 = 앱 버전). 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -23,11 +23,11 @@ mydbv schema
 
 ## 할 수 있는 것과 없는 것
 
-**할 수 있다:** 모델 전체나 일부를 이름 기반 문서로 읽고 고쳐 돌려주기(`export`, `put`: DB 구조, 그룹·색·레이아웃 자리, 설정, 무시 목록), 모델 읽기(`ls`, `show`, `settings`, `check`, `textconv`, `ddl`), 레이아웃 그림 만들기(`image`), 접속 프로필 관리(`profile`), 컬럼 추천 후보 보기(`column suggest`), 앱에서 하는 모든 모델 편집(하위 명령 또는 `apply`로 여러 개를 한 번에), 컬럼 타입 추천(`column add --suggest`), 검사 결과의 빠른 수정(`fix`)과 사유를 남기는 무시(`ignore`), DB·DDL 파일에서 가져오기(`import`), Git 충돌 풀기(`resolve`)와 남은 충돌 고르기(`conflict`), 두 버전 비교(`diff`), 앱에서 열기(`open`), 빈 모델 파일 만들기(`new`), 시험용 모델 만들기(`sample`).
+**할 수 있다:** 모델 전체나 일부를 이름 기반 문서로 읽고 고쳐 돌려주기(`export`, `put`: DB 구조, 그룹·색·레이아웃 자리, 설정, 무시 목록), 모델 읽기(`ls`, `show`, `settings`, `check`, `textconv`, `ddl`), 레이아웃 그림 만들기(`image`), 접속 프로필 관리(`profile`), 컬럼 추천 후보 보기(`column suggest`), 앱에서 하는 모든 모델 편집(하위 명령 또는 `apply`로 여러 개를 한 번에), 컬럼 타입 추천(`column add --suggest`), 검사 결과의 빠른 수정(`fix`)과 사유를 남기는 무시(`ignore`), DB·DDL 파일에서 가져오기(`import`), DB를 모델에 맞추는 마이그레이션 스크립트 만들기(`import --script`), Git 충돌 풀기(`resolve`)와 남은 충돌 고르기(`conflict`), 두 버전 비교(`diff`), 앱에서 열기(`open`), 빈 모델 파일 만들기(`new`), 시험용 모델 만들기(`sample`).
 
 **하지 않는다:**
 
-- **DB를 바꾸지 않는다.** mydbv는 DB에 카탈로그(MySQL·MariaDB information_schema, PostgreSQL pg_catalog) SELECT만 한다. 모델을 DB에 반영하는 ALTER나 사용자가 쓴 SQL을 실행하는 기능은 없다. 모델에서 만든 DDL을 DB에 실행하는 것은 사용자의 일이다.
+- **DB를 바꾸지 않는다.** mydbv는 DB에 카탈로그(MySQL·MariaDB information_schema, PostgreSQL pg_catalog) SELECT만 한다. 모델을 DB에 반영하거나 사용자가 쓴 SQL을 실행하는 기능은 없다. DB를 모델에 맞추는 마이그레이션 스크립트(`import --into … --script`)와 DDL은 글자로 만들기만 한다. 실행은 사용자의 일이니, 사용자가 시키지 않으면 다른 도구로도 실행하지 않는다.
 - **DB 비밀번호를 다루지 않는다.** 접속은 프로필(팀의 `mydbv.json`, 또는 앱의 이 Mac 접속 `connections.json`)로만 하고, 비밀번호는 MyConfig 토큰(`myconfig run`)이나 앱의 키체인에만 있다. 비밀번호를 대화로 받거나, 명령줄·환경 변수 출력·평문 파일에 쓰지 않는다. 사용자가 비밀번호를 알지만 설정 파일에 없으면(메모·Markdown 등) `myconfig ask`로 사용자가 MyConfig 앱에 입력하게 해서 `.env`에 토큰으로 받는다(아래 "DB에 처음 접속해서 가져오기").
 - 충돌(`conflicts`)이 남은 파일, 충돌 표식이 있는 파일, 더 새 `formatVersion` 파일은 고치지 않는다. 먼저 `mydbv resolve FILE`로 풀고, 남은 충돌은 `mydbv conflict take`(또는 앱)로 고른다.
 - 파일을 손으로 고치지 않는다. 정규 형식(줄 배치, 키 순서)이 Git 병합을 지키므로 항상 CLI로 고치고, 손으로 고쳤다면 `mydbv fmt FILE`로 정리한다.
@@ -58,6 +58,7 @@ mydbv schema
 | 검사, 빠른 수정 | `check`, `fix` |
 | 컬럼 타입 추천 | `column suggest`(후보 목록), `column add --suggest` |
 | DB·DDL 파일에서 가져오기, 접속 프로필 | `import`, `profile` |
+| DB를 모델에 맞추는 ALTER 만들기(실행 안 함) | `import --into FILE --script` |
 | 병합 충돌 | `resolve`, `conflict` |
 | DDL, 그림(PNG·SVG), 두 버전 비교 | `ddl`, `image`, `diff` |
 | 새 파일, 앱에서 열기 | `new`, `open` |
@@ -347,6 +348,18 @@ mydbv resolve shop.mydbv --json
   mydbv import --profile dev --into shop.mydbv --compare-cosmetic   # also ENGINE, ROW_FORMAT, charsets
   ```
 
+- **마이그레이션 스크립트**: `--script`는 거꾸로 DB를 모델에 맞추는 SQL을 표준 출력에 쓴다(파일로 두려면 셸에서 `> migration.sql`). 모델 파일도 DB도 바꾸지 않는다.
+
+  ```bash
+  mydbv import --profile dev --into shop.mydbv --base app:dev --script
+  mydbv import --profile dev --into shop.mydbv --script --select columnRemoved:shop.orders.note --json
+  ```
+
+  - `--base`를 주면 지난 가져오기 뒤 **모델에서** 고친 것만 들어간다. 없으면 다른 것 모두라서 DB에서만 바뀐 값도 모델 값으로 되돌린다. 기준이 있으면 꼭 준다.
+  - 삭제(`…Added` 키: DB에만 있는 것)는 `--select`로 이름을 댈 때만 들어간다. 데이터가 사라지므로 사용자에게 먼저 묻는다.
+  - 쓰는 모양은 모델의 DDL 기본값에 `--quote`·`--qualify`·`--no-use`·`--align`·`--mysql-cosmetic`·`--no-cautions`·`--no-transaction`을 얹는다. Flyway처럼 트랜잭션을 스스로 여는 도구로 실행할 PostgreSQL 스크립트에는 `--no-transaction`.
+  - `-- CAUTION:` 줄과 표준 오류의 "not chosen", "left out"을 사용자에게 전한다. 이름이 바뀐 것이면 `--rename`을 함께 준다(아니면 빈 컬럼이 새로 생긴다).
+- **설명(주석)**: 모델 설정 `compareComments`가 꺼져 있으면(`mydbv settings --json`) 설명만 다른 것은 비교에 나오지 않고, 양쪽 설명은 그대로 남는다. 이번만 다르게 보려면 `--compare-comments true|false`. 설정은 `mydbv -f FILE model set --compare-comments false`로 바꾸되, 끈 파일은 MyDbv 0.6.0 이하가 열지 못하므로 사용자에게 먼저 묻는다. DB에만 설명이 없는 항목은 `reason: emptyComment`로 나오고 저절로 골라지지 않는다.
 - 모델에 담지 않는 것(뷰, MariaDB 시퀀스, PostgreSQL의 뷰·파티션 하위 테이블·외부 테이블·배타 제약)은 가져오지 않고 "left out"으로 알린다. 사용자에게 무엇이 빠졌는지 전한다.
 - 모델의 `DEFAULT NULL`과 DB의 기본값 없음, 모델의 `uuid`와 MySQL·MariaDB의 `char(36)`, MariaDB의 `RESTRICT`와 `NO ACTION`, 같은 식을 다르게 적은 것(`lower`↔`lcase`, 괄호·형 변환)은 바뀐 것으로 나오지 않는다.
 - `--profile`은 `mydbv.json`의 접속 프로필을 쓴다(이 Mac 접속은 `--profiles` 앱 `connections.json` 절대 경로와 함께). MyConfig 승인 창이 뜰 수 있다. 종료 코드 3이면 MyConfig 앱이 잠겼거나 승인이 거절된 것이니 사용자에게 알린다.
@@ -391,7 +404,7 @@ mydbv -f app.mydbv ui run save
 - `do`의 단계: `{"do": "action", "action": ID}`, `{"do": "key", "keys": "Cmd+F"}`, `{"do": "type", "text": "…"}`, `{"do": "select", "tables": […], "column": "t.c", "relation": "t:name", "add": true}`, `{"do": "camera", "fit": "all", "zoom": 1, "center": [x, y]}`, `{"do": "layout", "name": "Main"}`, `{"do": "wait", "ms": 200}`. 대화상자를 열고 바로 입력할 때는 사이에 `wait`를 둔다.
 - 결과의 `steps[].ok`가 false면 `message`에 까닭이 있다(고른 것이 없어 동작이 받지 않음, 포커스 있는 입력란 없음, 모르는 이름). 그 단계 뒤의 상태를 보고 다시 한다. 하지 못한 단계가 있으면 종료 코드 1.
 - 조작하는 동안 창에는 "명령줄에서 조작하는 중" 표시와 멈추기 단추가 뜬다. 사용자가 멈추면 다시 허용할 때까지 `ui`와 편집이 모두 종료 코드 3("the user stopped command-line control")으로 거부된다. 다시 시도하지 말고 사용자에게 알린다.
-- 다루는 것은 문서 창이다. DDL·모델 설정·가져오기 창은 동작(`ddl`, `model_settings`, `import_db`)으로 열 수 있지만 그 안은 다루지 않는다. `cut`·`copy`·`paste`는 앱이 막으면 하지 못한다(단계 결과로 알림).
+- 다루는 것은 문서 창이다. DDL·모델 설정·DB와 비교(가져오기·마이그레이션 스크립트) 창은 동작(`ddl`, `model_settings`, `import_db`, `migration_script`)으로 열 수 있지만 그 안은 다루지 않는다. `cut`·`copy`·`paste`는 앱이 막으면 하지 못한다(단계 결과로 알림).
 - "the MyDbv app did not answer … or its setting \"Accept command-line requests\" is off"(종료 코드 2)이면 앱이 꺼져 있거나 사용자가 앱 설정 › 일반의 "명령줄 요청 받기"를 끈 것이다. 켜 달라고 사용자에게 부탁한다(대신 켜지 않는다). 꺼져 있는 동안 편집 명령은 앱을 거치지 않고 파일을 쓴다.
 - `--front`는 창을 앞으로 가져와 포커스를 가져간다. 사용자가 다른 일을 하고 있으면 쓰지 않는다.
 - 앱의 "새 모델"(⌘N)은 처음 저장할 때까지 파일이 없는 창이다(제목 "새 모델.mydbv"). 파일이 없으니 `-f`로 가리킬 수 없다. CLI로 다뤄야 하면 사용자에게 먼저 저장해 달라고 하거나, `mydbv new FILE --gui`로 파일이 있는 새 창을 연다.
