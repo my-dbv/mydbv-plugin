@@ -9,7 +9,7 @@
       "name": "mydbv",
       "source": "./",
       "description": "Read, check and edit .mydbv schema models, make DDL and migration scripts, and import from databases with the mydbv CLI",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "author": {
         "name": "MyIAM"
       },
