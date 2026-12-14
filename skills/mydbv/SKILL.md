@@ -11,7 +11,7 @@ mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
 
-이 스킬은 mydbv 0.7.0 기준이다(플러그인 버전 = 앱 버전). 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
+이 스킬은 mydbv 0.8.0 기준이다(플러그인 버전 = 앱 버전). 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -165,6 +165,7 @@ mydbv -f shop.mydbv import --profile dev --into shop.mydbv --base app:dev       
    - `layers-lr`: 참조 방향대로 왼쪽에서 오른쪽. 여러 테이블이 가리키는 중심 테이블이 있을 때 가장 읽기 쉽다.
    - `layers`: 위에서 아래. 중심 테이블이 맨 위에 오고 선이 세로로 길어진다.
    - `grid`: 관계와 상관없이 줄 맞춤.
+   - `fit`: 전체를 한 화면에 볼 때 가장 크게 보이도록 빽빽하게. 창 크기를 `--view 1440x900`처럼 준다(없으면 1440x900). 한눈에 보거나 그림으로 뽑을 때 좋고, 선은 `clusters`보다 더 엇갈린다. 앱 창이 열려 있으면 `ui run layout_arrange_fit`이 그 창의 크기와 잰 글자 크기로 맞춘다.
    - 그룹 안 배치를 손으로 맞췄으면 `--keep-inside`로 그룹 자리만 옮긴다. 겹친 것만 풀려면 `layout tidy`.
    - 그림을 직접 보고 고른 이유(어느 테이블이 어디로 갔는지)를 사용자에게 알린다. 그림을 보지 못했으면 보지 못했다고 말한다.
 3. **키만·이름만 배치는 따로 둔다.** 레이아웃 좌표는 "모두"일 때의 자리이고, 키만·이름만은 그 좌표에서 세로 빈틈만 당겨 보인다. 그래서 `layout arrange`는 "모두" 크기로 놓고 이름만에서는 가로로 넓게 흩어진다. "모두" 배치를 건드리지 않고 이름만 배치를 맞추려면 테이블마다 그 모드의 이동 간격(`layout.offset`)을 준다. 정렬한 테이블은 이 간격이 지워지므로 간격은 정렬 뒤에 준다.
