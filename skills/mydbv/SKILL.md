@@ -11,7 +11,7 @@ mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
 
-이 스킬은 mydbv 0.8.1 기준이다(플러그인 버전 = 앱 버전). 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
+이 스킬은 mydbv 0.9.1 기준이다(플러그인 버전 = 앱 버전). `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -165,10 +165,10 @@ mydbv -f shop.mydbv import --profile dev --into shop.mydbv --base app:dev       
    - `layers-lr`: 참조 방향대로 왼쪽에서 오른쪽. 여러 테이블이 가리키는 중심 테이블이 있을 때 가장 읽기 쉽다.
    - `layers`: 위에서 아래. 중심 테이블이 맨 위에 오고 선이 세로로 길어진다.
    - `grid`: 관계와 상관없이 줄 맞춤.
-   - `fit`: 전체를 한 화면에 볼 때 가장 크게 보이도록 빽빽하게. 창 크기를 `--view 1440x900`처럼 준다(없으면 1440x900). 한눈에 보거나 그림으로 뽑을 때 좋고, 선은 `clusters`보다 더 엇갈린다. 앱 창이 열려 있으면 `ui run layout_arrange_fit`이 그 창의 크기와 잰 글자 크기로 맞춘다.
+   - `fit`: 전체를 한 화면에 볼 때 가장 크게 보이도록 빽빽하게. 창 크기를 `--view 1440x900`처럼 준다(없으면 1440x900). 한눈에 보거나 그림으로 뽑을 때 좋고, 선은 `clusters`보다 더 엇갈린다. 이 명령은 레이아웃이 키만·이름만이어도 "모두"의 자리를 바꾼다. 앱 창이 열려 있으면 `ui run layout_arrange_fit`이 그 창의 크기와 잰 글자 크기로 맞추고, 키만·이름만을 보고 있으면 그 보기의 배치만 바꾼다("모두"의 자리는 그대로).
    - 그룹 안 배치를 손으로 맞췄으면 `--keep-inside`로 그룹 자리만 옮긴다. 겹친 것만 풀려면 `layout tidy`.
    - 그림을 직접 보고 고른 이유(어느 테이블이 어디로 갔는지)를 사용자에게 알린다. 그림을 보지 못했으면 보지 못했다고 말한다.
-3. **키만·이름만 배치는 따로 둔다.** 레이아웃 좌표는 "모두"일 때의 자리이고, 키만·이름만은 그 좌표에서 세로 빈틈만 당겨 보인다. 그래서 `layout arrange`는 "모두" 크기로 놓고 이름만에서는 가로로 넓게 흩어진다. "모두" 배치를 건드리지 않고 이름만 배치를 맞추려면 테이블마다 그 모드의 이동 간격(`layout.offset`)을 준다. 정렬한 테이블은 이 간격이 지워지므로 간격은 정렬 뒤에 준다.
+3. **키만·이름만 배치는 따로 둔다.** 레이아웃 좌표는 "모두"일 때의 자리이고, 키만·이름만은 그 좌표에서 세로 빈틈만 당겨 보인다. 그래서 `layout arrange`는 "모두" 크기로 놓고 이름만에서는 가로로 넓게 흩어진다. "모두" 배치를 건드리지 않고 이름만 배치를 맞추려면, 앱을 쓸 수 있을 때는 `ui run columns_names layout_arrange_fit`이 가장 쉽다(저장은 `ui run save`). 앱 없이 하거나 자리를 직접 정하려면 테이블마다 그 모드의 이동 간격(`layout.offset`)을 준다. 정렬한 테이블은 이 간격이 지워지므로 간격은 정렬 뒤에 준다.
    - 지금 자리는 `image --out x.svg`에서 읽는다. 이름만 블록은 높이 78의 `rect`이고, 바로 뒤의 굵은 `text`가 테이블 이름이다. 좌표는 모델 좌표와 같다.
    - 목표 자리를 그룹마다 격자로 정한다(중심 테이블을 가운데에, 같은 그룹은 붙여서, 열 간격은 블록 최대 폭 240에 여유를 둔 280 정도). 간격은 목표 자리에서 지금 자리를 뺀 값이다. `layout.columns`와 모든 `layout.offset`을 `apply` 하나로 사본에 적용하고 다시 그려 확인한 뒤, 같은 ops를 실제 파일에 `--gui`로 준다.
 
@@ -244,9 +244,11 @@ mydbv ddl shop.mydbv --by-table --section-comments --align       # each table wi
 mydbv ddl shop.mydbv --quote when-needed --qualify always --no-comments
 mydbv ddl shop.mydbv --portable                                  # MySQL: no unsigned, original types, generated, ON UPDATE, FULLTEXT, prefixes, collations
 mydbv ddl shop.mydbv --mysql-cosmetic                            # MySQL: also ENGINE, ROW_FORMAT, database charsets
+mydbv ddl shop.mydbv --keys index                                # unique keys and indexes as CREATE INDEX (default: table)
 ```
 
 - 같은 모델은 언제나 같은 DDL이 나온다(화면 언어와 무관, DDL 안 주석도 영어).
+- UNIQUE와 인덱스를 쓰는 자리는 `--keys`(모델에 두려면 `ddl-defaults set --keys …`): `table`(기본, `CREATE TABLE` 안에 `UNIQUE KEY`·`KEY`, PostgreSQL은 `CONSTRAINT … UNIQUE`), `constraint`(MySQL 계열, 안에 `CONSTRAINT … UNIQUE`), `alter`(테이블 뒤 `ALTER TABLE … ADD CONSTRAINT`), `index`(모두 `CREATE INDEX`). PK는 늘 테이블 안이고, 그 방식으로 쓸 수 없는 PostgreSQL 인덱스(식, 부분, btree 아님)는 `CREATE INDEX`로 나온다. 어느 방식이든 DB에 생기는 것은 같다. PostgreSQL 모델에는 `constraint`가 없다(`table`과 같은 출력이라 `ddl-defaults set`이 거부). **모델에 `table`이 아닌 방식을 저장하면 MyDbv 0.8.1 이하가 그 파일을 열지 못하므로** 사용자에게 먼저 묻는다. 이번 출력만 바꾸려면 `ddl --keys`를 쓴다(파일은 그대로).
 - 검사 오류(V023~V026)가 있는 글자는 DDL에 넣지 않고 `/* unsafe text left out: run mydbv check */`로 바꿔 DB가 그 문장을 거부하게 한다. 먼저 `mydbv check`로 고친다.
 - MariaDB 모델은 보이지 않는 인덱스를 `IGNORED`로, 기록 남기기 테이블을 `WITH SYSTEM VERSIONING`으로 쓴다. MariaDB에 없는 문법은 빼지 않고 그대로 쓰고 V033으로 알린다. PostgreSQL 모델은 `CREATE SCHEMA`·`COMMENT ON`·타입·시퀀스를 쓴다.
 
@@ -274,7 +276,7 @@ mydbv -f shop.mydbv ignore V010 coupons --reason "로그 테이블이라 키가 
 mydbv -f shop.mydbv unignore V010 coupons
 ```
 
-- 빠른 수정이 있는 코드: V006(어느 쪽 타입에 맞출지), V012(64자로 줄이기), V013·V018(규칙 이름으로), V019(같은 이름 컬럼의 타입 맞추기), V020(모델의 규칙에 맞추기), V021(Virtual FK로), V022(중복 ID). `--list`로 고를 수 있는 것을 먼저 보여 주고, 사용자가 고른 `--option`으로 한다.
+- 빠른 수정이 있는 코드: V006(어느 쪽 타입에 맞출지), V012(64자로 줄이기), V013·V018(규칙 이름으로), V019(같은 이름 컬럼의 타입 맞추기), V020(모델의 규칙에 맞추기), V021(Virtual FK로), V022(중복 ID), V027(다른 DB 전용 부가 정보 지우기. 다른 DB의 타입은 빠른 수정이 없으니 맞는 타입을 사용자와 정해 고친다). `--list`로 고를 수 있는 것을 먼저 보여 주고, 사용자가 고른 `--option`으로 한다.
 - 무시는 팀 전체에 보인다(모델 파일의 `ignored`). 사유를 사용자에게 받는다.
 - V033(MariaDB 모델의 `NOT ENFORCED` 체크·함수식 인덱스 키 파트)은 그 DDL이 MariaDB에서 실패한다는 뜻이다. DDL은 그대로 쓰므로, 어느 것인지 사용자에게 보여 주고 어떻게 고칠지 묻는다.
 - MariaDB 모델의 콜레이션: MySQL의 `_0900_` 콜레이션은 MariaDB 11.4부터라 V032 경고(10.11이면 DDL 실패), MariaDB에 아예 없는 것(`utf8mb4_ja_0900_as_cs` 등)은 V033 오류. MariaDB에 있는 콜레이션(`utf8mb4_uca1400_ai_ci`, `utf8mb4_unicode_ci` 등)으로 바꿀지 사용자에게 묻는다. MariaDB의 체크 이름은 테이블 안에서만 유일하면 된다(V013).
@@ -342,6 +344,7 @@ mydbv resolve shop.mydbv --json
 ```
 
 - `--into`만 주면 비교만 한다. 고른 변경(`[+]`)은 삭제를 빼고 기본으로 골라진다. `--apply`(또는 `--select KEY…`)로 반영하기 전에 목록을 사용자에게 보여 준다.
+- `--sql` 파일이 UTF-8이 아니어도 된다: EUC-KR(CP949), Shift_JIS, GB18030, Big5, UTF-16을 알아보고 표준 오류에 `read as EUC-KR`처럼 알린다. 미리 변환하지 말고, 무엇으로 읽었는지와 가져온 이름·주석이 깨지지 않았는지 확인한다.
 - DB에서 이름이 바뀐 테이블·컬럼은 삭제 + 추가로 보인다. 같은 것이면 `--rename FROM=TO`(`db.table`, `db.table.column`)로 이어 주어 ID·관계·배치를 지킨다. 어느 것이 이름 변경인지는 사용자에게 묻는다.
 
   ```bash
@@ -396,6 +399,10 @@ mydbv -f app.mydbv ui find users --go            # open Find, type, Enter
 mydbv -f app.mydbv ui key Escape                 # keys as the menus write them; an action's key runs it
 mydbv -f app.mydbv ui type "audit_log"           # into the field with the focus
 mydbv -f app.mydbv ui do steps.json --json       # several steps in one request
+mydbv -f app.mydbv ui select public.users
+mydbv -f app.mydbv ui run show_comments           # the comments of the chosen table, beside it (0.8.0)
+mydbv -f app.mydbv ui select --column orders.user_id
+mydbv -f app.mydbv ui run follow_relation         # to the table at the other end; follow_back returns
 mydbv -f app.mydbv ui run save
 ```
 
@@ -409,7 +416,8 @@ mydbv -f app.mydbv ui run save
 - "the MyDbv app did not answer … or its setting \"Accept command-line requests\" is off"(종료 코드 2)이면 앱이 꺼져 있거나 사용자가 앱 설정 › 일반의 "명령줄 요청 받기"를 끈 것이다. 켜 달라고 사용자에게 부탁한다(대신 켜지 않는다). 꺼져 있는 동안 편집 명령은 앱을 거치지 않고 파일을 쓴다.
 - `--front`는 창을 앞으로 가져와 포커스를 가져간다. 사용자가 다른 일을 하고 있으면 쓰지 않는다.
 - 앱의 "새 모델"(⌘N)은 처음 저장할 때까지 파일이 없는 창이다(제목 "새 모델.mydbv"). 파일이 없으니 `-f`로 가리킬 수 없다. CLI로 다뤄야 하면 사용자에게 먼저 저장해 달라고 하거나, `mydbv new FILE --gui`로 파일이 있는 새 창을 연다.
-- 테이블 주석은 확대 50% 이상에서만 글자로 보이고, 그 아래(10% 이상)에서는 낱말 모양의 흐린 막대로 보인다. 사용자가 주석이 안 보인다고 하면 `ui state`의 `camera.zoom`을 보고 알려 준다(`ui camera --zoom 0.6`). 컬럼 주석은 다이어그램에 그리지 않는다(테이블 편집 창, 찾기 결과에 보임).
+- 테이블 주석은 확대 50% 이상에서만 글자로 보이고, 그 아래(10% 이상)에서는 낱말 모양의 흐린 막대로 보인다. 사용자가 주석이 안 보인다고 하면 `ui state`의 `camera.zoom`을 보고 알려 준다(`ui camera --zoom 0.6`). 컬럼 주석은 테이블 안에 늘 그려 두지 않고 필요할 때 띄운다(0.8.0부터): 사용자는 컬럼에 마우스를 올리거나(말풍선) 테이블 위에서 ⌥를 누르거나 I를 누르고, 테이블 편집 창과 찾기 결과에도 보인다. CLI로는 테이블을 고르고 `show_comments`(I)를 실행하면 모든 컬럼의 설명 판이 그 테이블 옆에 뜬다(다시 실행하거나 `ui key Escape`로 닫음).
+- 관계를 따라가며 보여 줄 때는 컬럼을 고르고 `follow_relation`(G)으로 반대쪽 테이블로 간다. 다시 실행하면 다음 곳, `follow_back`(⇧G)은 온 길을 되돌아간다.
 
 ## 비교와 그 밖의 명령
 
