@@ -11,7 +11,7 @@ mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
 
-이 스킬은 mydbv 0.9.1 기준이다(플러그인 버전 = 앱 버전). `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
+이 스킬은 mydbv 0.10.0 기준이다(플러그인 버전 = 앱 버전). 모델 스타일(`style set --look`, `settings`의 `style.look`)은 0.10.0부터, `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -225,6 +225,7 @@ mydbv -f shop.mydbv layout offset layout:Billing orders --mode keys --by 0,-40  
 mydbv -f shop.mydbv naming set --index "{table}_ix{nn}"
 mydbv -f shop.mydbv naming apply orders:idx_user
 mydbv -f shop.mydbv ddl-defaults set --create-database true --drop false
+mydbv -f shop.mydbv style set --look metro                         # diagram style for everyone; MyDbv 0.9.1 and older cannot open the file: ask the user first. --no-look: each Mac's own; a Mac set to "Always mine" in the app ignores the model style
 mydbv ddl shop.mydbv --table orders --out orders.sql
 ```
 
@@ -403,6 +404,7 @@ mydbv -f app.mydbv ui select public.users
 mydbv -f app.mydbv ui run show_comments           # the comments of the chosen table, beside it (0.8.0)
 mydbv -f app.mydbv ui select --column orders.user_id
 mydbv -f app.mydbv ui run follow_relation         # to the table at the other end; follow_back returns
+mydbv -f app.mydbv ui run db_tabs                 # each table's database name over it (D, two or more databases); again hides them
 mydbv -f app.mydbv ui run save
 ```
 
@@ -414,6 +416,7 @@ mydbv -f app.mydbv ui run save
 - 조작하는 동안 창에는 "명령줄에서 조작하는 중" 표시와 멈추기 단추가 뜬다. 사용자가 멈추면 다시 허용할 때까지 `ui`와 편집이 모두 종료 코드 3("the user stopped command-line control")으로 거부된다. 다시 시도하지 말고 사용자에게 알린다.
 - 다루는 것은 문서 창이다. DDL·모델 설정·DB와 비교(가져오기·마이그레이션 스크립트) 창은 동작(`ddl`, `model_settings`, `import_db`, `migration_script`)으로 열 수 있지만 그 안은 다루지 않는다. `cut`·`copy`·`paste`는 앱이 막으면 하지 못한다(단계 결과로 알림).
 - "the MyDbv app did not answer … or its setting \"Accept command-line requests\" is off"(종료 코드 2)이면 앱이 꺼져 있거나 사용자가 앱 설정 › 일반의 "명령줄 요청 받기"를 끈 것이다. 켜 달라고 사용자에게 부탁한다(대신 켜지 않는다). 꺼져 있는 동안 편집 명령은 앱을 거치지 않고 파일을 쓴다.
+- `state.open`에 `update`가 있으면 앱이 새 버전을 설치할지 묻고 있는 것이다. 사용자가 "나중에"나 "설치하고 다시 시작"을 고를 때까지 `ui run`은 거부된다. 대신 고르지 말고 사용자에게 알린다.
 - `--front`는 창을 앞으로 가져와 포커스를 가져간다. 사용자가 다른 일을 하고 있으면 쓰지 않는다.
 - 앱의 "새 모델"(⌘N)은 처음 저장할 때까지 파일이 없는 창이다(제목 "새 모델.mydbv"). 파일이 없으니 `-f`로 가리킬 수 없다. CLI로 다뤄야 하면 사용자에게 먼저 저장해 달라고 하거나, `mydbv new FILE --gui`로 파일이 있는 새 창을 연다.
 - 테이블 주석은 확대 50% 이상에서만 글자로 보이고, 그 아래(10% 이상)에서는 낱말 모양의 흐린 막대로 보인다. 사용자가 주석이 안 보인다고 하면 `ui state`의 `camera.zoom`을 보고 알려 준다(`ui camera --zoom 0.6`). 컬럼 주석은 테이블 안에 늘 그려 두지 않고 필요할 때 띄운다(0.8.0부터): 사용자는 컬럼에 마우스를 올리거나(말풍선) 테이블 위에서 ⌥를 누르거나 I를 누르고, 테이블 편집 창과 찾기 결과에도 보인다. CLI로는 테이블을 고르고 `show_comments`(I)를 실행하면 모든 컬럼의 설명 판이 그 테이블 옆에 뜬다(다시 실행하거나 `ui key Escape`로 닫음).
