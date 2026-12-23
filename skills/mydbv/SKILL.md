@@ -1,6 +1,6 @@
 ---
 name: mydbv
-description: mydbv CLI로 MySQL·MariaDB·PostgreSQL 스키마 모델 파일(.mydbv)을 읽고, 검사하고, 고친다. 사용자가 .mydbv 모델의 테이블·컬럼·인덱스·관계(FK, Virtual FK)·주석·그룹·색·레이아웃 배치·이름 규칙을 읽거나 추가·변경·삭제해 달라고 할 때, 레이아웃 그림(PNG·SVG)을 만들 때, 접속 프로필(팀의 mydbv.json, 앱의 이 Mac 접속)을 만들거나 고칠 때, 모델 검사 결과(V001~V033)를 보고 빠른 수정이나 무시를 할 때, 모델에서 DDL(MySQL, MariaDB 또는 PostgreSQL)을 만들 때, DB(Supabase 같은 호스팅 PostgreSQL 포함)에 접속 프로필을 만들고 구조를 가져올 때, DDL 파일·마이그레이션 폴더에서 구조를 가져와 모델과 비교·반영할 때, DB를 모델에 맞추는 마이그레이션 스크립트(ALTER)를 만들 때(실행은 하지 않음), 관련 테이블을 그룹으로 묶고 배치를 정리할 때, 바뀌는 모습을 앱에서 보여 줄 때(GUI 모드), 앱 화면을 사용자처럼 다룰 때(메뉴·단축키 동작, 찾기, 선택, 보기 옮기기, `mydbv ui`), Git 병합 충돌이 난 .mydbv 파일을 풀고 남은 충돌을 고를 때, 두 버전의 모델을 비교(PR 리뷰)할 때 사용한다.
+description: mydbv CLI로 MySQL·MariaDB·PostgreSQL 스키마 모델 파일(.mydbv)을 읽고, 검사하고, 고친다. 사용자가 .mydbv 모델의 테이블·컬럼·인덱스·관계(FK, Virtual FK)·주석·그룹·색·레이아웃 배치·이름 규칙을 읽거나 추가·변경·삭제해 달라고 할 때, 레이아웃 그림(PNG·SVG)을 만들 때, 접속 프로필(팀의 mydbv.json, 앱의 이 Mac 접속)을 만들거나 고칠 때, 모델 검사 결과(V001~V035)를 보고 빠른 수정이나 무시를 할 때, 모델에서 DDL(MySQL, MariaDB 또는 PostgreSQL)을 만들 때, DB(Supabase 같은 호스팅 PostgreSQL 포함)에 접속 프로필을 만들고 구조를 가져올 때, DDL 파일·마이그레이션 폴더에서 구조를 가져와 모델과 비교·반영할 때, DB를 모델에 맞추는 마이그레이션 스크립트(ALTER)를 만들 때(실행은 하지 않음), 관련 테이블을 그룹으로 묶고 배치를 정리할 때, 바뀌는 모습을 앱에서 보여 줄 때(GUI 모드), 앱 화면을 사용자처럼 다룰 때(메뉴·단축키 동작, 찾기, 선택, 보기 옮기기, `mydbv ui`), Git 병합 충돌이 난 .mydbv 파일을 풀고 남은 충돌을 고를 때, 두 버전의 모델을 비교(PR 리뷰)할 때 사용한다.
 ---
 
 # mydbv CLI
@@ -11,7 +11,7 @@ mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
 
-이 스킬은 mydbv 0.11.0 기준이다(플러그인 버전 = 앱 버전). 그룹의 DDL(`ddl --group`), 그룹 고르기(`ui select --group`), 고른 것을 따르는 `ui run fit_all`은 0.11.0부터, 모델 스타일(`style set --look`, `settings`의 `style.look`)은 0.10.0부터, `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
+이 스킬은 mydbv 0.12.0 기준이다(플러그인 버전 = 앱 버전). 버전 사이 스크립트(`diff --script`), 되돌리기(`revert`), 검사 V034·V035는 0.12.0부터, 그룹의 DDL(`ddl --group`), 그룹 고르기(`ui select --group`), 고른 것을 따르는 `ui run fit_all`은 0.11.0부터, 모델 스타일(`style set --look`, `settings`의 `style.look`)은 0.10.0부터, `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -23,7 +23,7 @@ mydbv schema
 
 ## 할 수 있는 것과 없는 것
 
-**할 수 있다:** 모델 전체나 일부를 이름 기반 문서로 읽고 고쳐 돌려주기(`export`, `put`: DB 구조, 그룹·색·레이아웃 자리, 설정, 무시 목록), 모델 읽기(`ls`, `show`, `settings`, `check`, `textconv`, `ddl`), 레이아웃 그림 만들기(`image`), 접속 프로필 관리(`profile`), 컬럼 추천 후보 보기(`column suggest`), 앱에서 하는 모든 모델 편집(하위 명령 또는 `apply`로 여러 개를 한 번에), 컬럼 타입 추천(`column add --suggest`), 검사 결과의 빠른 수정(`fix`)과 사유를 남기는 무시(`ignore`), DB·DDL 파일에서 가져오기(`import`), DB를 모델에 맞추는 마이그레이션 스크립트 만들기(`import --script`), Git 충돌 풀기(`resolve`)와 남은 충돌 고르기(`conflict`), 두 버전 비교(`diff`), 앱에서 열기(`open`), 빈 모델 파일 만들기(`new`), 시험용 모델 만들기(`sample`).
+**할 수 있다:** 모델 전체나 일부를 이름 기반 문서로 읽고 고쳐 돌려주기(`export`, `put`: DB 구조, 그룹·색·레이아웃 자리, 설정, 무시 목록), 모델 읽기(`ls`, `show`, `settings`, `check`, `textconv`, `ddl`), 레이아웃 그림 만들기(`image`), 접속 프로필 관리(`profile`), 컬럼 추천 후보 보기(`column suggest`), 앱에서 하는 모든 모델 편집(하위 명령 또는 `apply`로 여러 개를 한 번에), 컬럼 타입 추천(`column add --suggest`), 검사 결과의 빠른 수정(`fix`)과 사유를 남기는 무시(`ignore`), DB·DDL 파일에서 가져오기(`import`), DB를 모델에 맞추는 마이그레이션 스크립트 만들기(`import --script`), Git 충돌 풀기(`resolve`)와 남은 충돌 고르기(`conflict`), 두 버전 비교와 그 사이의 마이그레이션 스크립트(`diff`, `diff --script`), 앱에서 열기(`open`), 빈 모델 파일 만들기(`new`), 시험용 모델 만들기(`sample`).
 
 **하지 않는다:**
 
@@ -61,6 +61,7 @@ mydbv schema
 | DB를 모델에 맞추는 ALTER 만들기(실행 안 함) | `import --into FILE --script` |
 | 병합 충돌 | `resolve`, `conflict` |
 | DDL, 그림(PNG·SVG), 두 버전 비교 | `ddl`, `image`, `diff` |
+| 지난 버전 뒤로 바뀐 것을 골라 되돌리기 | `revert` |
 | 새 파일, 앱에서 열기 | `new`, `open` |
 
 ## 공통 모델로 읽고 고치기
@@ -278,7 +279,7 @@ mydbv -f shop.mydbv ignore V010 coupons --reason "로그 테이블이라 키가 
 mydbv -f shop.mydbv unignore V010 coupons
 ```
 
-- 빠른 수정이 있는 코드: V006(어느 쪽 타입에 맞출지), V012(64자로 줄이기), V013·V018(규칙 이름으로), V019(같은 이름 컬럼의 타입 맞추기), V020(모델의 규칙에 맞추기), V021(Virtual FK로), V022(중복 ID), V027(다른 DB 전용 부가 정보 지우기. 다른 DB의 타입은 빠른 수정이 없으니 맞는 타입을 사용자와 정해 고친다). `--list`로 고를 수 있는 것을 먼저 보여 주고, 사용자가 고른 `--option`으로 한다.
+- 빠른 수정이 있는 코드: V006(어느 쪽 타입에 맞출지), V012(64자로 줄이기), V013·V018(규칙 이름으로), V019(같은 이름 컬럼의 타입 맞추기), V020(모델의 규칙에 맞추기), V021(Virtual FK로), V022(중복 ID), V034(PostgreSQL: FK 컬럼에 인덱스 만들기), V035(다른 키와 겹치는 인덱스 지우기), V027(다른 DB 전용 부가 정보 지우기. 다른 DB의 타입은 빠른 수정이 없으니 맞는 타입을 사용자와 정해 고친다). `--list`로 고를 수 있는 것을 먼저 보여 주고, 사용자가 고른 `--option`으로 한다.
 - 무시는 팀 전체에 보인다(모델 파일의 `ignored`). 사유를 사용자에게 받는다.
 - V033(MariaDB 모델의 `NOT ENFORCED` 체크·함수식 인덱스 키 파트)은 그 DDL이 MariaDB에서 실패한다는 뜻이다. DDL은 그대로 쓰므로, 어느 것인지 사용자에게 보여 주고 어떻게 고칠지 묻는다.
 - MariaDB 모델의 콜레이션: MySQL의 `_0900_` 콜레이션은 MariaDB 11.4부터라 V032 경고(10.11이면 DDL 실패), MariaDB에 아예 없는 것(`utf8mb4_ja_0900_as_cs` 등)은 V033 오류. MariaDB에 있는 콜레이션(`utf8mb4_uca1400_ai_ci`, `utf8mb4_unicode_ci` 등)으로 바꿀지 사용자에게 묻는다. MariaDB의 체크 이름은 테이블 안에서만 유일하면 된다(V013).
@@ -429,6 +430,8 @@ mydbv -f app.mydbv ui run save
 ```bash
 mydbv diff old.mydbv shop.mydbv
 mydbv diff old.mydbv shop.mydbv --json --exit-code
+mydbv diff old.mydbv shop.mydbv --script
+mydbv -f shop.mydbv revert --from old.mydbv shop.orders.status --check
 mydbv open shop.mydbv
 mydbv --gui new models/billing.mydbv
 mydbv --gui -f models/billing.mydbv table add invoices --layout Main
@@ -436,6 +439,8 @@ mydbv sample --tables 300 --seed 1 --out big.mydbv
 ```
 
 - `diff`는 두 파일을 ID로 맞춰 이름으로 보여 준다(추가 `+`, 삭제 `-`, 이름 변경·변경·이동 `~`). 레이아웃 위 테이블 이동은 개수만 나오고 `--positions`면 하나씩 나온다. 브랜치와 비교할 때는 `git difftool -y -x "mydbv diff" main -- shop.mydbv`.
+- `diff --script`는 앞 버전으로 만든 DB를 뒤 버전에 맞추는 ALTER를 쓴다(실행하지 않음). 이름 변경은 ID로 알아 `RENAME`으로 쓴다. 지난 커밋과 비교하려면 `git show HEAD~1:shop.mydbv > old.mydbv`로 꺼낸다. 삭제는 넣지 않고 표준 오류에 `not chosen:`으로 알린다. 넣으려면 사용자에게 확인한 뒤 `--select`에 **넣을 키를 모두** 적는다(추천대로 고른 것도 함께). 새 데이터베이스의 `CREATE DATABASE`와 데이터베이스 이름 변경은 쓰지 않으니 따로 알린다.
+- `revert --from OLD`는 OLD 뒤로 바뀐 것을 골라 되돌린다. 고르는 값은 `mydbv diff OLD FILE`이 보여 주는 이름(그 대상의 변경 모두)이나 `diff --json`의 `key`(변경 하나)이고, `--all`이면 모두다. 되돌리는 데 필요한 다른 변경도 함께 되돌리고 `also:`로 알린다. 먼저 `--check`로 무엇이 바뀌는지 보고, `--all`은 사용자가 원할 때만 쓴다. 사용자가 파일 전체를 되돌려 달라고 하지 않았으면 `git checkout` 대신 이것으로 필요한 것만 되돌린다.
 - `open`은 macOS의 MyDbv 앱에서 연다. 앱이 없으면 종료 코드 2.
 - **앱에 열린 파일은 그 창이 받는다**(ADR-0017): 고치는 파일이 MyDbv 앱에 열려 있으면 편집 명령은 파일을 쓰지 않고 그 창에 보낸다. 창은 앱에서 한 편집처럼 바꾸고(도구 막대의 모두·키만·이름만도 같이), 바뀐 테이블에 효과와 알림을 보이고, 저장한다. 사용자는 앱에서 되돌리기 한 번으로 되돌릴 수 있다. `--json` 결과의 `app: true`가 창이 받았다는 뜻이다. `--gui`를 붙이지 않아도 그렇다.
   - 종료 코드 4에 "the MyDbv app has unsaved changes"이면 그 창에 사용자의 저장하지 않은 변경이 있거나, 창이 복구 사본을 되살릴지 묻고 있어 아무것도 쓰지 않은 것이다. 묻지 않고 저장하거나 `--no-gui`로 덮어쓰지 않는다. 아래 "저장하지 않은 변경이 있을 때"대로 한다.
