@@ -11,7 +11,7 @@ mydbv는 MySQL·MariaDB·PostgreSQL 스키마를 다이어그램으로 설계하
 
 앱 번들 안에 CLI가 있다(`mydbv.app/Contents/Helpers/mydbv`). 앱 메뉴 "명령줄 도구 설치…"가 `~/.local/bin/mydbv` 링크를 만든다. Homebrew cask로 설치하면 함께 연결된다. 개발 빌드는 저장소에서 `cargo build -p mydbv-cli`로 만든 `target/debug/mydbv`를 쓴다.
 
-이 스킬은 mydbv 0.10.0 기준이다(플러그인 버전 = 앱 버전). 모델 스타일(`style set --look`, `settings`의 `style.look`)은 0.10.0부터, `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
+이 스킬은 mydbv 0.11.0 기준이다(플러그인 버전 = 앱 버전). 그룹의 DDL(`ddl --group`), 그룹 고르기(`ui select --group`), 고른 것을 따르는 `ui run fit_all`은 0.11.0부터, 모델 스타일(`style set --look`, `settings`의 `style.look`)은 0.10.0부터, `settings`의 `ddlDefaults.keys`는 0.9.1부터(0.9.0은 `export`로 본다), DDL의 키 쓰는 방식(`ddl --keys`, `ddl-defaults set --keys`)은 0.9.0부터, 자동 정렬 `--style fit`(`--view`)은 0.8.0부터, 마이그레이션 스크립트(`import --into … --script`)와 설명 빼고 비교(`--compare-comments`)는 0.7.0부터, MariaDB(`--target mariadb`, `--db mariadb`)와 테이블의 `systemVersioning`은 0.6.0부터다. `mydbv --version`이 더 낮으면 앱을 업데이트하도록 안내한다(앱의 "업데이트 확인…" 또는 `brew upgrade --cask mydbv`).
 
 ## 먼저 `mydbv schema`
 
@@ -241,6 +241,7 @@ mydbv ddl shop.mydbv --table orders --out orders.sql
 ```bash
 mydbv ddl shop.mydbv --out shop.sql
 mydbv ddl shop.mydbv --table orders --table payments --out part.sql
+mydbv ddl shop.mydbv --group 주문 --out order.sql                  # a group's tables (or --database NAME)
 mydbv ddl shop.mydbv --by-table --section-comments --align       # each table with its indexes, comment blocks, lined-up types
 mydbv ddl shop.mydbv --quote when-needed --qualify always --no-comments
 mydbv ddl shop.mydbv --portable                                  # MySQL: no unsigned, original types, generated, ON UPDATE, FULLTEXT, prefixes, collations
@@ -393,8 +394,9 @@ mydbv ui actions --json                          # every action id, its group, s
 mydbv -f app.mydbv ui state --json               # what the window shows now
 mydbv -f app.mydbv ui run columns_names fit_all  # actions, as their menu items run them
 mydbv -f app.mydbv ui select public.users --json # choose and show; --column users.email, --relation orders:orders_fk01
+mydbv -f app.mydbv ui select --group 주문         # a group by itself; then ui run fit_all fills the view with it, ui run ddl starts on its tables
 mydbv -f app.mydbv ui camera --zoom 1.5 --center 800,600
-mydbv -f app.mydbv ui camera --fit selection
+mydbv -f app.mydbv ui camera --fit selection      # or all; the action fit_all goes by what is chosen, if anything
 mydbv -f app.mydbv ui layout Main
 mydbv -f app.mydbv ui find users --go            # open Find, type, Enter
 mydbv -f app.mydbv ui key Escape                 # keys as the menus write them; an action's key runs it
@@ -411,7 +413,7 @@ mydbv -f app.mydbv ui run save
 - **모델을 바꾸는 일은 편집 명령이나 `put`으로 한다.** `ui`는 보여 주기와 화면에서만 되는 일(보기, 선택, 찾기, 대화상자 열기)에 쓴다. 편집 명령도 열린 창이 받아 되돌리기 한 칸이 되므로(ADR-0017) 같은 효과가 난다.
 - `ui` 단계로 만든 편집(`ui run layout_arrange`, `ui key Backspace` …)은 사람이 한 편집처럼 저장되지 않은 채 남고, 그동안 편집 명령은 종료 코드 4로 거부된다. 끝나면 `ui run save`를 하거나 사용자에게 알린다.
 - 창에 사용자의 저장하지 않은 변경이 있어 편집 명령이 거부되면 아래 "저장하지 않은 변경이 있을 때"대로 저장할지 묻고, 사용자가 저장하라고 하면 저장한 뒤 이어서 한다. 저장하지 않겠다고 하면, 사용자가 요청한 보기 바꾸기·정렬은 `ui run columns_names layout_arrange_layers_lr`처럼 창에서 할 수 있다. 끝나면 저장되지 않은 채라는 것과 ⌘S·⌘Z를 알린다.
-- `do`의 단계: `{"do": "action", "action": ID}`, `{"do": "key", "keys": "Cmd+F"}`, `{"do": "type", "text": "…"}`, `{"do": "select", "tables": […], "column": "t.c", "relation": "t:name", "add": true}`, `{"do": "camera", "fit": "all", "zoom": 1, "center": [x, y]}`, `{"do": "layout", "name": "Main"}`, `{"do": "wait", "ms": 200}`. 대화상자를 열고 바로 입력할 때는 사이에 `wait`를 둔다.
+- `do`의 단계: `{"do": "action", "action": ID}`, `{"do": "key", "keys": "Cmd+F"}`, `{"do": "type", "text": "…"}`, `{"do": "select", "tables": […], "column": "t.c", "relation": "t:name", "add": true}`(그룹은 `{"do": "select", "group": "주문"}`로 따로), `{"do": "camera", "fit": "all", "zoom": 1, "center": [x, y]}`, `{"do": "layout", "name": "Main"}`, `{"do": "wait", "ms": 200}`. 대화상자를 열고 바로 입력할 때는 사이에 `wait`를 둔다.
 - 결과의 `steps[].ok`가 false면 `message`에 까닭이 있다(고른 것이 없어 동작이 받지 않음, 포커스 있는 입력란 없음, 모르는 이름). 그 단계 뒤의 상태를 보고 다시 한다. 하지 못한 단계가 있으면 종료 코드 1.
 - 조작하는 동안 창에는 "명령줄에서 조작하는 중" 표시와 멈추기 단추가 뜬다. 사용자가 멈추면 다시 허용할 때까지 `ui`와 편집이 모두 종료 코드 3("the user stopped command-line control")으로 거부된다. 다시 시도하지 말고 사용자에게 알린다.
 - 다루는 것은 문서 창이다. DDL·모델 설정·DB와 비교(가져오기·마이그레이션 스크립트) 창은 동작(`ddl`, `model_settings`, `import_db`, `migration_script`)으로 열 수 있지만 그 안은 다루지 않는다. `cut`·`copy`·`paste`는 앱이 막으면 하지 못한다(단계 결과로 알림).
