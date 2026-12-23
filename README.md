@@ -67,6 +67,14 @@ codex plugin upgrade mydbv        # Codex CLI
 agy plugin install https://github.com/my-dbv/mydbv-plugin   # Antigravity CLI
 ```
 
+If Claude Code stays on an old version, or says "GitHub didn't say whether this is still the same repository", add the marketplace again. Removing it also uninstalls the plugin, so install it once more, then restart Claude Code.
+
+```bash
+claude plugin marketplace remove mydbv
+claude plugin marketplace add my-dbv/mydbv-plugin
+claude plugin install mydbv@mydbv
+```
+
 ## Uninstall
 
 ```bash
